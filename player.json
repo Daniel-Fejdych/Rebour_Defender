@@ -1,0 +1,73 @@
+{
+  "_comment": "Base player configuration. Stats can be changed by equipment modifiers (items.json). See README.md ('The player').",
+
+  "color": [0, 200, 0],
+  "size": [28, 28],
+
+  "stats": {
+    "_health_and_combat": "---",
+    "max_health": 150,
+    "damage_mult": 1.0,
+    "attack_speed": 1.0,
+    "hurt_invulnerability": 0.6,
+    "knockback_resistance": 0.0,
+    "invulnerable": 0,
+
+    "_running": "--- pixels/second and pixels/second^2",
+    "move_speed": 280,
+    "ground_accel": 2600,
+    "ground_decel": 3000,
+    "air_accel": 1800,
+    "air_decel": 1000,
+    "hitstun_decel": 900,
+
+    "_gravity_and_jumping": "--- apex height = jump_speed^2 / (2 * gravity) = 115 px (~3.6 tiles)",
+    "gravity": 1560,
+    "fall_gravity_mult": 1.35,
+    "max_fall_speed": 780,
+    "jump_speed": 600,
+    "jump_cut_gravity_mult": 2.8,
+    "coyote_time": 0.14,
+    "air_jumps": 0,
+    "air_jump_speed": 520,
+    "fast_fall_speed": 1100,
+    "fast_fall_gravity_mult": 1.8,
+
+    "_dash": "---",
+    "dash_speed": 680,
+    "dash_time": 0.16,
+    "dash_cooldown": 0.5,
+    "dash_cost": 22,
+    "air_dashes": 1,
+    "dash_invulnerability": 0.14,
+
+    "_pools": "--- maximums and per-second regeneration (negative = decay)",
+    "max_stamina": 100,
+    "stamina_regen": 38,
+    "max_mana": 60,
+    "mana_regen": 5,
+    "max_rage": 100,
+    "rage_regen": -6
+  },
+
+  "pools": {
+    "stamina": {"max": "max_stamina", "regen": "stamina_regen", "regen_delay": 0.5, "start": "full", "color": [90, 200, 90]},
+    "mana":    {"max": "max_mana", "regen": "mana_regen", "start": "full", "color": [90, 130, 255]},
+    "rage":    {"max": "max_rage", "regen": "rage_regen", "regen_delay": 2.0, "start": "empty", "color": [220, 60, 40]}
+  },
+
+  "abilities": ["jump", "dash", "fast_fall"],
+
+  "effects": [
+    {"_comment": "Rage builds when you hit and when you get hit.", "on": "hit", "type": "restore", "pool": "rage", "amount": 4},
+    {"on": "hurt", "type": "restore", "pool": "rage", "amount": 10}
+  ],
+
+  "equipment": {
+    "_comment": "A single basic weapon. The kill rod is a PLAYTESTING tool (invincible, one-hit kills): remove it from this list for real play. Other weapons are crafted.",
+    "weapons": ["sword", "kill_rod"],
+    "weapon": "sword",
+    "accessories": [],
+    "accessory_slots": 2
+  }
+}
