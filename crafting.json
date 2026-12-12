@@ -1,0 +1,155 @@
+{
+  "_comment": "Crafting stations and recipes. A station crafts every recipe whose level is <= its own. 'gives' types: weapon, accessory, resource, stat, unlock. 'requires' lists things you must already own (not used up). Intermediate materials (ingots, hafts, dust, bars, cores) are resource recipes and can be crafted repeatedly. See README.md ('Crafting').",
+
+  "stations": {
+    "workbench": {
+      "name": "Workbench",
+      "level": 1,
+      "color": [150, 110, 60],
+      "description": "Basic tools: materials, simple weapons and trinkets."
+    },
+    "forge": {
+      "name": "Master Forge",
+      "level": 2,
+      "color": [220, 120, 40],
+      "description": "Everything the workbench makes, plus steel, enchanting and fine gear."
+    },
+    "altar": {
+      "name": "Ascension Altar",
+      "level": 3,
+      "color": [255, 225, 120],
+      "description": "Everything, plus ascending a weapon with a crown shard."
+    }
+  },
+
+  "recipes": {
+    "_materials": "--- Workbench materials (repeatable) ---",
+    "iron_ingot": {
+      "name": "Iron Ingot", "level": 1,
+      "cost": {"iron": 3, "scrap": 8},
+      "gives": [{"type": "resource", "resource": "iron_ingot"}],
+      "description": "Material: weapons and steel."
+    },
+    "reinforced_haft": {
+      "name": "Reinforced Haft", "level": 1,
+      "cost": {"scrap": 15, "iron": 1},
+      "gives": [{"type": "resource", "resource": "reinforced_haft"}],
+      "description": "Material: every weapon needs a handle."
+    },
+    "arcane_dust": {
+      "name": "Arcane Dust", "level": 1,
+      "cost": {"essence": 2, "crystal": 1},
+      "gives": [{"type": "resource", "resource": "arcane_dust"}],
+      "description": "Material: magic items and enchanting."
+    },
+    "smelt_iron": {
+      "name": "Smelt Iron", "level": 1,
+      "cost": {"scrap": 12},
+      "gives": [{"type": "resource", "resource": "iron", "amount": 1}],
+      "description": "Turn scrap into iron (repeatable)."
+    },
+
+    "_weapons": "--- Workbench gear ---",
+    "spear": {
+      "level": 1,
+      "cost": {"reinforced_haft": 2, "iron_ingot": 1, "scrap": 25},
+      "gives": [{"type": "weapon", "id": "spear"}]
+    },
+    "mace": {
+      "level": 1,
+      "cost": {"reinforced_haft": 1, "iron_ingot": 3, "scrap": 35},
+      "gives": [{"type": "weapon", "id": "mace"}]
+    },
+    "staff": {
+      "level": 1,
+      "cost": {"reinforced_haft": 1, "arcane_dust": 3, "crystal": 2},
+      "gives": [{"type": "weapon", "id": "staff"}]
+    },
+    "axe": {
+      "level": 1,
+      "cost": {"reinforced_haft": 1, "iron_ingot": 2, "essence": 4, "scrap": 20},
+      "gives": [{"type": "weapon", "id": "axe"}]
+    },
+    "wayfinders_compass": {
+      "name": "Wayfinder's Compass", "level": 1,
+      "cost": {"iron_ingot": 2, "arcane_dust": 2, "scrap": 30},
+      "gives": [{"type": "unlock", "id": "fast_travel"}],
+      "description": "Fast travel (M, or the pause menu) between cleared rooms along cleared routes."
+    },
+    "feather_charm": {
+      "level": 1,
+      "cost": {"arcane_dust": 3, "essence": 5, "scrap": 40},
+      "gives": [{"type": "accessory", "id": "feather_charm"}],
+      "description": "A permanent double jump."
+    },
+
+    "_forge": "--- Master Forge ---",
+    "steel_bar": {
+      "name": "Steel Bar", "level": 2,
+      "cost": {"iron_ingot": 2, "crystal": 2, "scrap": 10},
+      "gives": [{"type": "resource", "resource": "steel_bar"}],
+      "description": "Material: forged gear and ascension."
+    },
+    "enchanted_core": {
+      "name": "Enchanted Core", "level": 2,
+      "cost": {"arcane_dust": 2, "crystal": 3},
+      "gives": [{"type": "resource", "resource": "enchanted_core"}],
+      "description": "Material: powerful enchantments and ascension."
+    },
+    "steel_sword": {
+      "level": 2,
+      "cost": {"steel_bar": 3, "reinforced_haft": 1, "scrap": 40},
+      "gives": [{"type": "weapon", "id": "steel_sword"}]
+    },
+    "heart_of_vigor": {
+      "name": "Heart of Vigor", "level": 2,
+      "cost": {"enchanted_core": 2, "steel_bar": 2, "essence": 10},
+      "gives": [{"type": "stat", "stat": "max_health", "add": 50}],
+      "description": "Very expensive: +50 maximum health, for good."
+    },
+    "swift_boots": {
+      "level": 2,
+      "cost": {"steel_bar": 2, "arcane_dust": 4, "scrap": 60},
+      "gives": [{"type": "accessory", "id": "swift_boots"}],
+      "description": "Very expensive: run faster, dash more often."
+    },
+    "vampiric_fang": {
+      "level": 2,
+      "cost": {"enchanted_core": 3, "essence": 15, "crystal": 6},
+      "gives": [{"type": "accessory", "id": "vampiric_fang"}],
+      "description": "Very expensive: heal 10% of the damage you deal."
+    },
+
+    "_ascension": "--- Ascension Altar (one crown shard each; the Hollow King drops one, the Hollow Emperor five) ---",
+    "ascended_sword": {
+      "level": 3,
+      "requires": [{"type": "weapon", "id": "sword"}],
+      "cost": {"crown_shard": 1, "steel_bar": 2, "enchanted_core": 1},
+      "gives": [{"type": "weapon", "id": "ascended_sword"}]
+    },
+    "ascended_spear": {
+      "level": 3,
+      "requires": [{"type": "weapon", "id": "spear"}],
+      "cost": {"crown_shard": 1, "steel_bar": 2, "enchanted_core": 1},
+      "gives": [{"type": "weapon", "id": "ascended_spear"}]
+    },
+    "ascended_mace": {
+      "level": 3,
+      "requires": [{"type": "weapon", "id": "mace"}],
+      "cost": {"crown_shard": 1, "steel_bar": 2, "enchanted_core": 1},
+      "gives": [{"type": "weapon", "id": "ascended_mace"}]
+    },
+    "ascended_staff": {
+      "level": 3,
+      "requires": [{"type": "weapon", "id": "staff"}],
+      "cost": {"crown_shard": 1, "steel_bar": 2, "enchanted_core": 1},
+      "gives": [{"type": "weapon", "id": "ascended_staff"}]
+    },
+    "ascended_axe": {
+      "level": 3,
+      "requires": [{"type": "weapon", "id": "axe"}],
+      "cost": {"crown_shard": 1, "steel_bar": 2, "enchanted_core": 1},
+      "gives": [{"type": "weapon", "id": "ascended_axe"}]
+    }
+  }
+}

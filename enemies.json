@@ -1,0 +1,630 @@
+{
+  "_comment": "Enemy definitions. See README.md ('Configuring enemies') for every field, condition and movement type. Keys starting with '_' are comments.",
+
+  "behaviors": {
+    "melee_patroller": {
+      "_comment": "Patrols near its spawn, notices the player, chases, and gives up when led too far away. Briefly flees when badly hurt.",
+      "initial": "patrol",
+      "transitions": [
+        {"to": "flee", "when": {"health_below": 0.25}, "once": true}
+      ],
+      "states": {
+        "patrol": {
+          "move": {"type": "patrol", "range": 96, "speed_scale": 0.5},
+          "jump": {"when_blocked": true},
+          "transitions": [
+            {"to": "alert", "when": {"player_within": 260, "line_of_sight": true}}
+          ]
+        },
+        "alert": {
+          "_comment": "Short 'huh?' pause (yellow tint) before chasing: gives the player a reaction window.",
+          "move": {"type": "idle"},
+          "face": "player",
+          "tint": [255, 220, 120],
+          "transitions": [{"to": "chase", "when": {"after": 0.35}}]
+        },
+        "chase": {
+          "move": {"type": "approach", "stop_distance": 30},
+          "jump": {"when_blocked": true, "when_player_above": 56},
+          "attacks": [{"attack": "melee", "when": {"player_within": 58}, "chance": 0.15}],
+          "transitions": [
+            {"to": "return", "when": {"away_from_home": 380}},
+            {"to": "return", "when": {"player_beyond": 440}}
+          ]
+        },
+        "return": {
+          "move": {"type": "return_home"},
+          "jump": {"when_blocked": true},
+          "transitions": [
+            {"to": "patrol", "when": {"near_home": 12}},
+            {"to": "chase", "when": {"player_within": 140, "line_of_sight": true}}
+          ]
+        },
+        "flee": {
+          "move": {"type": "flee", "speed_scale": 1.2},
+          "jump": {"when_blocked": true},
+          "transitions": [{"to": "chase", "when": {"after": 1.5}}]
+        }
+      }
+    },
+
+    "door_guard": {
+      "_comment": "Stands on its post (usually next to a door), engages anyone who comes close, and walks back when pulled away (leash).",
+      "initial": "guard",
+      "states": {
+        "guard": {
+          "move": {"type": "idle"},
+          "face": "player",
+          "transitions": [{"to": "engage", "when": {"player_within": 170}}]
+        },
+        "engage": {
+          "move": {"type": "approach", "stop_distance": 26, "avoid_ledges": true},
+          "face": "player",
+          "jump": {"when_player_above": 64, "chance": 0.03},
+          "attacks": [
+            {"attack": "heavy", "when": {"player_within": 70}, "chance": 0.04},
+            {"attack": "melee", "when": {"player_within": 60}, "chance": 0.2}
+          ],
+          "transitions": [
+            {"to": "return", "when": {"away_from_home": 150}},
+            {"to": "return", "when": {"player_beyond": 260}}
+          ]
+        },
+        "return": {
+          "move": {"type": "return_home"},
+          "transitions": [
+            {"to": "guard", "when": {"near_home": 6}},
+            {"to": "engage", "when": {"player_within": 80}}
+          ]
+        }
+      }
+    },
+
+    "swooper": {
+      "_comment": "Roosts until it sees the player, hovers overhead, telegraphs (blue tint), then dives diagonally and flies off.",
+      "initial": "roost",
+      "states": {
+        "roost": {
+          "move": {"type": "idle"},
+          "transitions": [{"to": "hover", "when": {"player_within": 300, "line_of_sight": true}}]
+        },
+        "hover": {
+          "move": {"type": "hover", "offset": [40, -110], "bob": 12},
+          "face": "player",
+          "transitions": [{"to": "windup", "when": {"after": 1.6, "line_of_sight": true, "chance": 0.05}}]
+        },
+        "windup": {
+          "move": {"type": "idle"},
+          "face": "player",
+          "tint": [190, 190, 255],
+          "transitions": [{"to": "dive", "when": {"after": 0.35}}]
+        },
+        "dive": {
+          "move": {"type": "dash", "speed_scale": 2.6},
+          "contact_damage": 10,
+          "transitions": [
+            {"to": "recover", "when": {"after": 0.8}},
+            {"to": "recover", "when": {"blocked": true}}
+          ]
+        },
+        "recover": {
+          "move": {"type": "flee", "speed_scale": 0.8},
+          "transitions": [{"to": "hover", "when": {"after": 0.6}}]
+        }
+      }
+    },
+
+    "rammer": {
+      "_comment": "Patrols; when the player is level with it, winds up (pink), charges, and is stunned (grey, vulnerable) if it slams into something.",
+      "initial": "patrol",
+      "states": {
+        "patrol": {
+          "move": {"type": "patrol", "range": 128, "speed_scale": 0.4},
+          "transitions": [
+            {"to": "windup", "when": {"player_within": 320, "player_dy_within": 40, "line_of_sight": true}}
+          ]
+        },
+        "windup": {
+          "move": {"type": "idle"},
+          "face": "player",
+          "tint": [255, 200, 200],
+          "transitions": [{"to": "charge", "when": {"after": 0.55}}]
+        },
+        "charge": {
+          "move": {"type": "dash", "speed_scale": 2.5},
+          "contact_damage": 20,
+          "attacks": [{"attack": "gore", "when": {"player_within": 50}}],
+          "transitions": [
+            {"to": "stunned", "when": {"blocked": true}},
+            {"to": "recover", "when": {"after": 0.8}}
+          ]
+        },
+        "stunned": {
+          "move": {"type": "idle"},
+          "tint": [120, 120, 120],
+          "transitions": [{"to": "patrol", "when": {"after": 1.2}}]
+        },
+        "recover": {
+          "move": {"type": "idle"},
+          "transitions": [{"to": "patrol", "when": {"after": 0.5}}]
+        }
+      }
+    },
+
+    "turret": {
+      "_comment": "Never moves. Fires aimed bolts while it can see the player.",
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "move": {"type": "idle"},
+          "face": "player",
+          "transitions": [{"to": "firing", "when": {"player_within": 420, "line_of_sight": true}}]
+        },
+        "firing": {
+          "move": {"type": "idle"},
+          "face": "player",
+          "attacks": [{"attack": "bolt", "chance": 0.05}],
+          "transitions": [
+            {"to": "idle", "when": {"line_of_sight": false}},
+            {"to": "idle", "when": {"player_beyond": 460}}
+          ]
+        }
+      }
+    },
+
+    "skirmisher": {
+      "_comment": "Keeps a shooting distance (walks backwards while facing you), panics and runs when you get in its face.",
+      "initial": "patrol",
+      "states": {
+        "patrol": {
+          "move": {"type": "patrol", "range": 80, "speed_scale": 0.5},
+          "transitions": [{"to": "kite", "when": {"player_within": 320, "line_of_sight": true}}]
+        },
+        "kite": {
+          "move": {"type": "keep_distance", "min": 140, "max": 240, "avoid_ledges": true},
+          "face": "player",
+          "jump": {"when_blocked": true},
+          "attacks": [{"attack": "arrow", "when": {"line_of_sight": true}, "chance": 0.04}],
+          "transitions": [
+            {"to": "panic", "when": {"player_within": 70}},
+            {"to": "patrol", "when": {"player_beyond": 440}}
+          ]
+        },
+        "panic": {
+          "move": {"type": "flee", "speed_scale": 1.3},
+          "jump": {"when_blocked": true, "chance": 0.05},
+          "transitions": [{"to": "kite", "when": {"after": 0.8}}]
+        }
+      }
+    },
+
+    "pest": {
+      "_comment": "Erratic little flyer: wanders, darts at the player, backs off.",
+      "initial": "wander",
+      "states": {
+        "wander": {
+          "move": {"type": "wander", "interval": 0.6, "speed_scale": 0.6},
+          "transitions": [{"to": "harass", "when": {"player_within": 260}}]
+        },
+        "harass": {
+          "move": {"type": "approach"},
+          "attacks": [{"attack": "bite", "when": {"player_within": 40}, "chance": 0.1}],
+          "transitions": [{"to": "backoff", "when": {"after": 1.2}}]
+        },
+        "backoff": {
+          "move": {"type": "flee", "speed_scale": 0.7},
+          "transitions": [{"to": "harass", "when": {"after": 0.5}}]
+        }
+      }
+    },
+
+    "berserker": {
+      "_comment": "Slow heavy hitter that enrages (orange, faster, attacks more) below 40% health.",
+      "initial": "patrol",
+      "transitions": [
+        {"to": "rage", "when": {"health_below": 0.4}, "once": true}
+      ],
+      "states": {
+        "patrol": {
+          "move": {"type": "patrol", "range": 64, "speed_scale": 0.6},
+          "transitions": [{"to": "chase", "when": {"player_within": 230, "line_of_sight": true}}]
+        },
+        "chase": {
+          "move": {"type": "approach", "stop_distance": 40},
+          "jump": {"when_blocked": true},
+          "attacks": [{"attack": "smash", "when": {"player_within": 76}, "chance": 0.05}],
+          "transitions": [{"to": "patrol", "when": {"player_beyond": 420}}]
+        },
+        "rage": {
+          "move": {"type": "approach", "stop_distance": 30, "speed_scale": 1.8},
+          "tint": [255, 110, 40],
+          "jump": {"when_blocked": true, "when_player_above": 48},
+          "attacks": [{"attack": "smash", "when": {"player_within": 80}, "chance": 0.12}]
+        }
+      }
+    }
+  },
+
+  "enemies": {
+    "grunt": {
+      "symbol": "G",
+      "color": [200, 0, 0],
+      "health": 100,
+      "speed": 150,
+      "jump_speed": 420,
+      "attacks": {
+        "melee": {"offset": [30, -10], "size": [40, 40], "damage": 10, "duration": 0.2, "cooldown": 0.5}
+      },
+      "drops": [{"resource": "scrap", "amount": [1, 3]}],
+      "ai": "melee_patroller"
+    },
+
+    "warden": {
+      "symbol": "W",
+      "name": "Door Warden",
+      "color": [170, 120, 60],
+      "size": [30, 30],
+      "health": 140,
+      "knockback_resistance": 0.3,
+      "speed": 130,
+      "attacks": {
+        "melee": {"offset": [28, -12], "size": [40, 34], "damage": 12, "duration": 0.2, "cooldown": 0.6},
+        "heavy": {"offset": [30, -20], "size": [52, 44], "damage": 22, "duration": 0.3, "cooldown": 1.6}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [2, 4]},
+        {"resource": "iron", "amount": 1, "chance": 0.5}
+      ],
+      "ai": "door_guard"
+    },
+
+    "elite_warden": {
+      "_comment": "Example of 'extends': a tougher, faster warden with better loot and a slightly longer leash.",
+      "extends": "warden",
+      "symbol": "E",
+      "name": "Elite Warden",
+      "color": [120, 80, 160],
+      "health": 220,
+      "knockback_resistance": 0.5,
+      "speed": 160,
+      "attacks": {
+        "melee": {"damage": 16},
+        "heavy": {"damage": 30}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [3, 6]},
+        {"resource": "iron", "amount": [1, 2]},
+        {"resource": "crystal", "amount": 1, "chance": 0.3}
+      ],
+      "ai": {
+        "extends": "door_guard",
+        "states": {"engage": {"transitions": [
+          {"to": "return", "when": {"away_from_home": 200}},
+          {"to": "return", "when": {"player_beyond": 320}}
+        ]}}
+      }
+    },
+
+    "bat": {
+      "symbol": "F",
+      "name": "Cave Bat",
+      "color": [0, 0, 200],
+      "size": [26, 20],
+      "health": 50,
+      "speed": 140,
+      "gravity": false,
+      "attacks": {},
+      "drops": [
+        {"resource": "scrap", "amount": 1},
+        {"resource": "essence", "amount": 1, "chance": 0.4}
+      ],
+      "ai": "swooper"
+    },
+
+    "charger": {
+      "symbol": "C",
+      "color": [255, 100, 100],
+      "size": [32, 28],
+      "health": 120,
+      "knockback_resistance": 0.2,
+      "speed": 200,
+      "attacks": {
+        "gore": {"offset": [20, -10], "size": [30, 24], "damage": 15, "duration": 0.2, "cooldown": 1.0}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [2, 4]},
+        {"resource": "iron", "amount": 1, "chance": 0.5}
+      ],
+      "ai": "rammer"
+    },
+
+    "turret": {
+      "symbol": "S",
+      "name": "Sentry Turret",
+      "color": [100, 100, 255],
+      "health": 80,
+      "knockback_resistance": 1.0,
+      "speed": 0,
+      "gravity": false,
+      "attacks": {
+        "bolt": {"offset": [16, -5], "size": [12, 12], "damage": 10, "duration": 3.0, "cooldown": 1.1,
+                 "velocity": [360, 0], "aim": true}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [2, 5]},
+        {"resource": "crystal", "amount": 1, "chance": 0.15}
+      ],
+      "ai": "turret"
+    },
+
+    "archer": {
+      "symbol": "A",
+      "name": "Skirmisher",
+      "color": [90, 170, 90],
+      "size": [24, 30],
+      "health": 70,
+      "speed": 140,
+      "attacks": {
+        "arrow": {"offset": [14, -8], "size": [18, 6], "damage": 9, "duration": 2.0, "cooldown": 1.0,
+                  "velocity": [420, 0], "aim": true}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [1, 3]},
+        {"resource": "essence", "amount": 1, "chance": 0.25}
+      ],
+      "ai": "skirmisher"
+    },
+
+    "imp": {
+      "symbol": "I",
+      "color": [230, 120, 230],
+      "size": [18, 18],
+      "health": 30,
+      "speed": 170,
+      "gravity": false,
+      "attacks": {
+        "bite": {"offset": [8, -9], "size": [20, 18], "damage": 6, "duration": 0.15, "cooldown": 0.7}
+      },
+      "drops": [{"resource": "essence", "amount": 1, "chance": 0.5}],
+      "ai": "pest"
+    },
+
+    "brute": {
+      "symbol": "R",
+      "color": [150, 60, 30],
+      "size": [40, 40],
+      "health": 220,
+      "knockback_resistance": 0.5,
+      "speed": 90,
+      "jump_speed": 380,
+      "attacks": {
+        "smash": {"offset": [26, -30], "size": [56, 56], "damage": 25, "duration": 0.3, "cooldown": 1.4}
+      },
+      "drops": [
+        {"resource": "scrap", "amount": [4, 8]},
+        {"resource": "iron", "amount": [1, 3]}
+      ],
+      "ai": "berserker"
+    },
+
+    "hollow_king": {
+      "_comment": "Example boss. Three phases driven by one-shot global transitions on health. Phase 1: duels at range with 3-way fans and telegraphed charges. Phase 2 (<60%): presses in, 5-way fans, summons imps. Phase 3 (<25%): frenzy.",
+      "symbol": "B",
+      "name": "The Hollow King",
+      "boss": true,
+      "color": [60, 40, 90],
+      "size": [56, 56],
+      "health": 600,
+      "knockback_resistance": 0.85,
+      "speed": 140,
+      "jump_speed": 480,
+      "attacks": {
+        "cleave": {"offset": [30, -40], "size": [60, 70], "damage": 25, "duration": 0.3, "cooldown": 1.0},
+        "fan3": {"offset": [30, -10], "size": [16, 16], "damage": 12, "duration": 2.5, "cooldown": 1.4,
+                 "velocity": [320, 0], "aim": true, "count": 3, "spread": 30},
+        "fan5": {"offset": [30, -10], "size": [16, 16], "damage": 12, "duration": 2.5, "cooldown": 1.2,
+                 "velocity": [340, 0], "aim": true, "count": 5, "spread": 60}
+      },
+      "drops": [
+        {"resource": "crown_shard", "amount": 1},
+        {"resource": "crystal", "amount": [4, 6]},
+        {"resource": "essence", "amount": [4, 6]}
+      ],
+      "ai": {
+        "initial": "dormant",
+        "transitions": [
+          {"to": "p2_roar", "when": {"health_below": 0.6}, "once": true},
+          {"to": "p3_roar", "when": {"health_below": 0.25}, "once": true}
+        ],
+        "states": {
+          "dormant": {
+            "_comment": "Wakes when the player comes close, or as soon as it takes any damage (no sniping it from the door).",
+            "move": {"type": "idle"},
+            "transitions": [
+              {"to": "p1_duel", "when": {"player_within": 380}},
+              {"to": "p1_duel", "when": {"health_below": 1.0}}
+            ]
+          },
+
+          "p1_duel": {
+            "move": {"type": "keep_distance", "min": 120, "max": 220},
+            "face": "player",
+            "jump": {"when_blocked": true},
+            "attacks": [
+              {"attack": "cleave", "when": {"player_within": 80}, "chance": 0.2},
+              {"attack": "fan3", "chance": 0.03}
+            ],
+            "transitions": [{"to": "p1_windup", "when": {"after": 3.0, "chance": 0.03}}]
+          },
+          "p1_windup": {
+            "move": {"type": "idle"}, "face": "player", "tint": [255, 255, 180],
+            "transitions": [{"to": "p1_charge", "when": {"after": 0.6}}]
+          },
+          "p1_charge": {
+            "move": {"type": "dash", "speed_scale": 3.0}, "contact_damage": 25,
+            "transitions": [
+              {"to": "p1_stunned", "when": {"blocked": true}},
+              {"to": "p1_duel", "when": {"after": 0.7}}
+            ]
+          },
+          "p1_stunned": {
+            "move": {"type": "idle"}, "tint": [110, 90, 130],
+            "transitions": [{"to": "p1_duel", "when": {"after": 1.0}}]
+          },
+
+          "p2_roar": {
+            "move": {"type": "idle"}, "tint": [255, 140, 60],
+            "summon": {"enemy": "imp", "interval": 0.5, "max": 2, "count": 2},
+            "transitions": [{"to": "p2_fight", "when": {"after": 1.0}}]
+          },
+          "p2_fight": {
+            "move": {"type": "approach", "stop_distance": 60, "speed_scale": 1.2},
+            "face": "player",
+            "jump": {"when_blocked": true, "when_player_above": 64, "chance": 0.02},
+            "attacks": [
+              {"attack": "cleave", "when": {"player_within": 90}, "chance": 0.25},
+              {"attack": "fan5", "chance": 0.02}
+            ],
+            "summon": {"enemy": "imp", "interval": 6, "max": 2},
+            "transitions": [{"to": "p2_windup", "when": {"after": 2.5, "chance": 0.04}}]
+          },
+          "p2_windup": {
+            "move": {"type": "idle"}, "face": "player", "tint": [255, 200, 120],
+            "transitions": [{"to": "p2_charge", "when": {"after": 0.5}}]
+          },
+          "p2_charge": {
+            "move": {"type": "dash", "speed_scale": 3.2}, "contact_damage": 25,
+            "transitions": [
+              {"to": "p2_stunned", "when": {"blocked": true}},
+              {"to": "p2_fight", "when": {"after": 0.7}}
+            ]
+          },
+          "p2_stunned": {
+            "move": {"type": "idle"}, "tint": [110, 90, 130],
+            "transitions": [{"to": "p2_fight", "when": {"after": 0.8}}]
+          },
+
+          "p3_roar": {
+            "move": {"type": "idle"}, "tint": [255, 40, 40],
+            "transitions": [{"to": "p3_frenzy", "when": {"after": 0.8}}]
+          },
+          "p3_frenzy": {
+            "move": {"type": "approach", "stop_distance": 50, "speed_scale": 1.6},
+            "face": "player",
+            "tint": [220, 50, 50],
+            "jump": {"when_blocked": true, "when_player_above": 48, "chance": 0.03},
+            "attacks": [
+              {"attack": "cleave", "when": {"player_within": 90}, "chance": 0.3},
+              {"attack": "fan5", "chance": 0.05}
+            ],
+            "summon": {"enemy": "imp", "interval": 4, "max": 3},
+            "transitions": [{"to": "p3_windup", "when": {"after": 1.5, "chance": 0.06}}]
+          },
+          "p3_windup": {
+            "move": {"type": "idle"}, "face": "player", "tint": [255, 255, 255],
+            "transitions": [{"to": "p3_charge", "when": {"after": 0.35}}]
+          },
+          "p3_charge": {
+            "move": {"type": "dash", "speed_scale": 3.5}, "contact_damage": 30,
+            "tint": [220, 50, 50],
+            "transitions": [
+              {"to": "p3_stunned", "when": {"blocked": true}},
+              {"to": "p3_frenzy", "when": {"after": 0.6}}
+            ]
+          },
+          "p3_stunned": {
+            "move": {"type": "idle"}, "tint": [110, 60, 60],
+            "transitions": [{"to": "p3_frenzy", "when": {"after": 0.6}}]
+          }
+        }
+      }
+    },
+
+    "hollow_emperor": {
+      "_comment": "The Hollow King's stronger form, behind the Ascension Altar. Same three-phase plan, but: it keeps further away and hops while duelling, fires 4-way fans, its charge wind-up is shorter and it sometimes FEINTS (backs off, then charges late), every charge is followed by a quick second charge, phase 2 summons diving bats instead of imps, and phase 3 adds a close-range ground quake. Drops enough to ascend every weapon.",
+      "extends": "hollow_king",
+      "symbol": "K",
+      "name": "The Hollow Emperor",
+      "color": [30, 20, 60],
+      "health": 1400,
+      "speed": 165,
+      "knockback_resistance": 0.9,
+      "attacks": {
+        "fan4": {"offset": [30, -10], "size": [16, 16], "damage": 14, "duration": 2.5, "cooldown": 1.1,
+                 "velocity": [360, 0], "aim": true, "count": 4, "spread": 44},
+        "quake": {"offset": [-70, 10], "size": [140, 20], "damage": 28, "duration": 0.25, "cooldown": 2.0,
+                  "knockback": [260, -380], "hitstun": 0.4}
+      },
+      "drops": [
+        {"resource": "crown_shard", "amount": 5},
+        {"resource": "steel_bar", "amount": 10},
+        {"resource": "enchanted_core", "amount": 5},
+        {"resource": "crystal", "amount": [8, 10]},
+        {"resource": "essence", "amount": [8, 10]}
+      ],
+      "ai": {
+        "states": {
+          "p1_duel": {
+            "move": {"type": "keep_distance", "min": 170, "max": 280},
+            "jump": {"when_blocked": true, "chance": 0.012},
+            "attacks": [
+              {"attack": "cleave", "when": {"player_within": 80}, "chance": 0.25},
+              {"attack": "fan4", "chance": 0.035}
+            ],
+            "transitions": [{"to": "p1_windup", "when": {"after": 2.2, "chance": 0.04}}]
+          },
+          "p1_windup": {
+            "transitions": [
+              {"to": "p1_feint", "when": {"after": 0.4, "chance": 0.35}},
+              {"to": "p1_charge", "when": {"after": 0.4}}
+            ]
+          },
+          "p1_feint": {
+            "move": {"type": "flee", "speed_scale": 1.4}, "face": "player", "tint": [255, 255, 180],
+            "transitions": [{"to": "p1_charge", "when": {"after": 0.35}}]
+          },
+          "p1_charge": {
+            "move": {"type": "dash", "speed_scale": 3.3},
+            "transitions": [
+              {"to": "p1_stunned", "when": {"blocked": true}},
+              {"to": "p1_recharge", "when": {"after": 0.55}}
+            ]
+          },
+          "p1_recharge": {
+            "_comment": "A short pause, then a second charge at where the player is now.",
+            "move": {"type": "idle"}, "face": "player", "tint": [255, 255, 180],
+            "transitions": [{"to": "p1_second", "when": {"after": 0.22}}]
+          },
+          "p1_second": {
+            "move": {"type": "dash", "speed_scale": 3.0}, "contact_damage": 25,
+            "transitions": [
+              {"to": "p1_stunned", "when": {"blocked": true}},
+              {"to": "p1_duel", "when": {"after": 0.45}}
+            ]
+          },
+          "p2_roar": {
+            "summon": {"enemy": "bat", "interval": 0.5, "max": 2, "count": 2}
+          },
+          "p2_fight": {
+            "move": {"type": "keep_distance", "min": 110, "max": 200, "speed_scale": 1.2},
+            "attacks": [
+              {"attack": "cleave", "when": {"player_within": 90}, "chance": 0.3},
+              {"attack": "fan5", "chance": 0.03}
+            ],
+            "summon": {"enemy": "bat", "interval": 7, "max": 2}
+          },
+          "p3_frenzy": {
+            "attacks": [
+              {"attack": "quake", "when": {"player_within": 120, "player_dy_within": 60}, "chance": 0.08},
+              {"attack": "cleave", "when": {"player_within": 90}, "chance": 0.3},
+              {"attack": "fan5", "chance": 0.05}
+            ]
+          },
+          "p3_windup": {
+            "transitions": [{"to": "p3_charge", "when": {"after": 0.28}}]
+          }
+        }
+      }
+    }
+  }
+}

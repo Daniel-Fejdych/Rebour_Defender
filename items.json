@@ -1,0 +1,370 @@
+{
+  "_comment": "Weapons and accessories. See README.md ('Weapons, moves and accessories') for every field. Keys starting with '_' are comments. Hitbox offsets are relative to the player's centre, x pointing the way the player faces; angles: 0 = forward, -90 = up, 90 = down.",
+
+  "weapons": {
+    "sword": {
+      "name": "Iron Sword",
+      "description": "Balanced. Three-hit combo, charged thrust, air slash and a downward plunge.",
+      "color": [220, 220, 230],
+      "inputs": {
+        "attack": ["plunge", "air_slash", "slash1"],
+        "special": ["thrust"]
+      },
+      "moves": {
+        "slash1": {
+          "windup": 0.06, "active": 0.12, "recovery": 0.2,
+          "damage": 10, "cost": {"stamina": 6},
+          "knockback": [180, -90], "hitstun": 0.2,
+          "hitboxes": [{"shape": "arc", "center": [4, -4], "radius": 30, "from": -70, "to": 35, "segments": 4, "size": [24, 24]}],
+          "motion": {"speed_scale": 0.45},
+          "combo": {"next": "slash2"}
+        },
+        "slash2": {
+          "windup": 0.05, "active": 0.12, "recovery": 0.2,
+          "damage": 11, "cost": {"stamina": 6},
+          "knockback": [180, -90], "hitstun": 0.2,
+          "hitboxes": [{"shape": "arc", "center": [4, -4], "radius": 30, "from": 45, "to": -55, "segments": 4, "size": [24, 24]}],
+          "motion": {"speed_scale": 0.45},
+          "combo": {"next": "slash3"}
+        },
+        "slash3": {
+          "_comment": "Finisher: steps forward and sends enemies flying.",
+          "windup": 0.1, "active": 0.16, "recovery": 0.32,
+          "damage": 16, "cost": {"stamina": 10},
+          "knockback": [340, -170], "hitstun": 0.35,
+          "hitboxes": [{"shape": "rect", "offset": [10, -12], "size": [54, 24]}],
+          "motion": {"lunge": [260, 0], "hold_velocity": true}
+        },
+        "thrust": {
+          "_comment": "Hold to charge (up to 0.8 s) for up to double damage.",
+          "windup": 0.18, "active": 0.14, "recovery": 0.34,
+          "damage": 18, "cost": {"stamina": 18},
+          "charge": {"max": 0.8},
+          "scaling": [{"type": "charge", "bonus": 1.0}],
+          "knockback": [380, -160], "hitstun": 0.4,
+          "hitboxes": [{"shape": "rect", "offset": [12, -8], "size": [62, 16]}],
+          "motion": {"speed_scale": 0.0, "lunge": [320, 0], "hold_velocity": true}
+        },
+        "air_slash": {
+          "requires": {"in_air": true},
+          "windup": 0.04, "active": 0.14, "recovery": 0.14,
+          "damage": 9, "cost": {"stamina": 5},
+          "knockback": [160, -60], "hitstun": 0.18,
+          "hitboxes": [{"shape": "arc", "radius": 28, "from": -90, "to": 90, "segments": 5, "size": [22, 22]}],
+          "motion": {"gravity_scale": 0.55}
+        },
+        "plunge": {
+          "_comment": "Down + attack in the air: dive and bounce enemies off your blade.",
+          "requires": {"in_air": true, "holding_down": true},
+          "windup": 0.08, "active": 0.7, "recovery": 0.18,
+          "damage": 8, "cost": {"stamina": 8},
+          "knockback": [120, -220], "hitstun": 0.25,
+          "scaling": [{"type": "fall_speed", "per": 300, "bonus": 0.5, "max": 2.5}],
+          "hitboxes": [{"shape": "rect", "offset": [-15, 6], "size": [30, 26]}],
+          "motion": {"lunge": [0, 520], "land_cancel": true, "lock_facing": false}
+        }
+      }
+    },
+
+    "spear": {
+      "name": "Long Spear",
+      "description": "Long reach, double jab, and a charging lunge that hits harder the faster you go.",
+      "color": [200, 170, 110],
+      "modifiers": [{"stat": "move_speed", "mul": 0.95}],
+      "inputs": {
+        "attack": ["air_thrust", "jab"],
+        "special": ["lunge"]
+      },
+      "moves": {
+        "jab": {
+          "windup": 0.08, "active": 0.1, "recovery": 0.16,
+          "damage": 9, "cost": {"stamina": 5},
+          "knockback": [150, -40], "hitstun": 0.18,
+          "hitboxes": [{"shape": "rect", "offset": [12, -5], "size": [66, 10]}],
+          "motion": {"speed_scale": 0.3},
+          "combo": {"next": "jab2"}
+        },
+        "jab2": {
+          "windup": 0.05, "active": 0.1, "recovery": 0.22,
+          "damage": 10, "cost": {"stamina": 5},
+          "knockback": [220, -60], "hitstun": 0.22,
+          "hitboxes": [{"shape": "rect", "offset": [12, -5], "size": [70, 10]}],
+          "motion": {"speed_scale": 0.3}
+        },
+        "lunge": {
+          "windup": 0.14, "active": 0.22, "recovery": 0.3,
+          "damage": 12, "cost": {"stamina": 18},
+          "scaling": [{"type": "speed", "per": 300, "bonus": 0.5, "max": 2.0}],
+          "knockback": [360, -120], "hitstun": 0.35,
+          "hitboxes": [{"shape": "rect", "offset": [10, -6], "size": [58, 12]}],
+          "motion": {"speed_scale": 0.0, "lunge": [560, 0], "hold_velocity": true},
+          "dash_cancel": true
+        },
+        "air_thrust": {
+          "requires": {"in_air": true},
+          "windup": 0.06, "active": 0.14, "recovery": 0.14,
+          "damage": 10, "cost": {"stamina": 5},
+          "knockback": [180, 60], "hitstun": 0.2,
+          "hitboxes": [{"shape": "rect", "offset": [8, 0], "size": [54, 12]}],
+          "motion": {"gravity_scale": 0.4}
+        }
+      }
+    },
+
+    "mace": {
+      "name": "Iron Mace",
+      "description": "Slow and heavy. The slam gets stronger the faster you're falling and ends in a shockwave.",
+      "color": [150, 150, 160],
+      "modifiers": [{"stat": "move_speed", "mul": 0.9}],
+      "inputs": {
+        "attack": ["slam", "smash"],
+        "special": ["slam", "ground_pound"]
+      },
+      "moves": {
+        "smash": {
+          "windup": 0.22, "active": 0.14, "recovery": 0.36,
+          "damage": 20, "cost": {"stamina": 14},
+          "knockback": [300, -220], "hitstun": 0.35,
+          "hitboxes": [{"shape": "arc", "center": [2, -6], "radius": 34, "from": -85, "to": 30, "segments": 4, "size": [28, 28]}],
+          "motion": {"speed_scale": 0.3}
+        },
+        "slam": {
+          "_comment": "In the air: crash down. Damage grows with falling speed (+25% per 100 px/s, up to 5x), so higher drops hit harder; landing releases a shockwave that scales the same way.",
+          "requires": {"in_air": true},
+          "windup": 0.1, "active": 1.5, "recovery": 0.3,
+          "damage": 10, "cost": {"stamina": 12},
+          "scaling": [{"type": "fall_speed", "per": 100, "bonus": 0.25, "max": 5.0}],
+          "knockback": [260, -260], "hitstun": 0.4,
+          "hitboxes": [{"shape": "rect", "offset": [-18, 4], "size": [36, 30]}],
+          "land_hitboxes": [{"shape": "rect", "offset": [-54, -6], "size": [108, 22], "end": 0.12}],
+          "motion": {"lunge": [0, 250], "gravity_scale": 1.3, "max_fall_scale": 1.8, "land_cancel": true, "lock_facing": false}
+        },
+        "ground_pound": {
+          "_comment": "Hold to charge up to 1.2 s.",
+          "requires": {"on_ground": true},
+          "windup": 0.3, "active": 0.12, "recovery": 0.45,
+          "damage": 22, "cost": {"stamina": 25},
+          "charge": {"max": 1.2},
+          "scaling": [{"type": "charge", "bonus": 1.2}],
+          "knockback": [280, -320], "hitstun": 0.5,
+          "hitboxes": [{"shape": "rect", "offset": [-44, -8], "size": [88, 26]}],
+          "motion": {"speed_scale": 0.0},
+          "interruptible": false
+        }
+      }
+    },
+
+    "staff": {
+      "name": "Ember Staff",
+      "description": "Mana magic: aimed fire bolts and a burst around you. Out of mana, it's a stick.",
+      "color": [255, 150, 60],
+      "inputs": {
+        "attack": ["bolt", "bonk"],
+        "special": ["nova"]
+      },
+      "moves": {
+        "bolt": {
+          "_comment": "Aims at the nearest enemy in front of you.",
+          "windup": 0.1, "active": 0.05, "recovery": 0.2,
+          "damage": 9, "cost": {"mana": 6},
+          "knockback": [120, -60], "hitstun": 0.15,
+          "hitboxes": [{"shape": "projectile", "offset": [14, -6], "size": [12, 12], "velocity": [520, 0], "aim": true, "lifetime": 1.2}],
+          "motion": {"speed_scale": 0.6}
+        },
+        "bonk": {
+          "windup": 0.08, "active": 0.1, "recovery": 0.22,
+          "damage": 5,
+          "knockback": [140, -60], "hitstun": 0.15,
+          "hitboxes": [{"shape": "rect", "offset": [8, -10], "size": [30, 20]}],
+          "motion": {"speed_scale": 0.5}
+        },
+        "nova": {
+          "windup": 0.25, "active": 0.2, "recovery": 0.3,
+          "damage": 14, "cost": {"mana": 20},
+          "knockback": [260, -200], "hitstun": 0.35,
+          "hitboxes": [{"shape": "arc", "radius": 40, "from": 0, "to": 315, "segments": 8, "size": [26, 26], "sweep": false}],
+          "motion": {"speed_scale": 0.0, "gravity_scale": 0.3},
+          "effects": [{"on": "hit", "type": "restore", "pool": "mana", "amount": 2}]
+        }
+      }
+    },
+
+    "axe": {
+      "name": "Bearded Axe",
+      "description": "Builds rage with every hit; spend 50 rage on a whirlwind that hurts more the lower your health.",
+      "color": [190, 80, 60],
+      "effects": [{"on": "hit", "type": "restore", "pool": "rage", "amount": 6}],
+      "inputs": {
+        "attack": ["chop"],
+        "special": ["whirlwind"]
+      },
+      "moves": {
+        "chop": {
+          "windup": 0.12, "active": 0.12, "recovery": 0.24,
+          "damage": 13, "cost": {"stamina": 8},
+          "knockback": [220, -120], "hitstun": 0.25,
+          "hitboxes": [{"shape": "arc", "center": [2, -4], "radius": 32, "from": -80, "to": 25, "segments": 4, "size": [26, 26]}],
+          "motion": {"speed_scale": 0.4},
+          "combo": {"next": "chop2"}
+        },
+        "chop2": {
+          "windup": 0.1, "active": 0.12, "recovery": 0.3,
+          "damage": 15, "cost": {"stamina": 8},
+          "knockback": [280, -160], "hitstun": 0.3,
+          "hitboxes": [{"shape": "arc", "center": [2, -4], "radius": 32, "from": 60, "to": -60, "segments": 4, "size": [26, 26]}],
+          "motion": {"speed_scale": 0.4}
+        },
+        "whirlwind": {
+          "_comment": "Multi-hit spin: the same enemy can be hit every 0.2 s.",
+          "requires": {"pool_at_least": {"rage": 50}},
+          "windup": 0.15, "active": 0.6, "recovery": 0.3,
+          "damage": 9, "cost": {"rage": 50},
+          "rehit": 0.2,
+          "scaling": [{"type": "missing_health", "bonus": 1.0}],
+          "knockback": [200, -120], "hitstun": 0.2,
+          "hitboxes": [{"shape": "arc", "radius": 36, "from": 0, "to": 330, "segments": 8, "size": [28, 28], "sweep": false}],
+          "motion": {"speed_scale": 0.6, "lock_facing": false},
+          "interruptible": false
+        }
+      }
+    },
+    "steel_sword": {
+      "_comment": "Forge-only upgrade of the sword: same moves, harder hits, a little faster.",
+      "extends": "sword",
+      "name": "Steel Sword",
+      "description": "A forged blade: the sword's moveset with heavier hits.",
+      "color": [170, 210, 255],
+      "modifiers": [{"stat": "attack_speed", "mul": 1.1}],
+      "moves": {
+        "slash1": {"damage": 15},
+        "slash2": {"damage": 16},
+        "slash3": {"damage": 24},
+        "thrust": {"damage": 27},
+        "air_slash": {"damage": 14},
+        "plunge": {"damage": 12}
+      }
+    },
+
+    "ascended_sword": {
+      "_comment": "Crafted at the Ascension Altar from a crown shard. Heals a little on every hit.",
+      "extends": "sword",
+      "name": "Ascended Sword",
+      "description": "The sword, reborn: much harder hits that mend your wounds.",
+      "color": [255, 225, 120],
+      "modifiers": [{"stat": "attack_speed", "mul": 1.15}],
+      "effects": [{"on": "hit", "type": "heal", "fraction": 0.08}],
+      "moves": {
+        "slash1": {"damage": 19}, "slash2": {"damage": 20}, "slash3": {"damage": 30},
+        "thrust": {"damage": 34}, "air_slash": {"damage": 17}, "plunge": {"damage": 15}
+      }
+    },
+
+    "ascended_spear": {
+      "_comment": "Faster on your feet; the lunge hits like a truck.",
+      "extends": "spear",
+      "name": "Ascended Spear",
+      "description": "Lighter and deadlier; its lunge scales even harder with speed.",
+      "color": [255, 225, 120],
+      "modifiers": [{"stat": "move_speed", "mul": 1.08}],
+      "moves": {
+        "jab": {"damage": 17}, "jab2": {"damage": 19}, "air_thrust": {"damage": 18},
+        "lunge": {"damage": 22, "scaling": [{"type": "speed", "per": 250, "bonus": 0.7, "max": 2.6}]}
+      }
+    },
+
+    "ascended_mace": {
+      "_comment": "The slam's shockwave is twice as wide.",
+      "extends": "mace",
+      "name": "Ascended Mace",
+      "description": "Slams shake the whole floor.",
+      "color": [255, 225, 120],
+      "moves": {
+        "smash": {"damage": 36},
+        "slam": {"damage": 18, "land_hitboxes": [{"shape": "rect", "offset": [-108, -10], "size": [216, 26], "end": 0.15}]},
+        "ground_pound": {"damage": 40}
+      }
+    },
+
+    "ascended_staff": {
+      "_comment": "Bolts split into three.",
+      "extends": "staff",
+      "name": "Ascended Staff",
+      "description": "Every bolt splits into three; the nova costs less.",
+      "color": [255, 225, 120],
+      "moves": {
+        "bolt": {"damage": 14, "hitboxes": [{"shape": "projectile", "offset": [14, -6], "size": [12, 12],
+                                              "velocity": [560, 0], "aim": true, "lifetime": 1.2,
+                                              "count": 3, "spread": 24}]},
+        "bonk": {"damage": 10},
+        "nova": {"damage": 26, "cost": {"mana": 14}}
+      }
+    },
+
+    "ascended_axe": {
+      "_comment": "Builds rage twice as fast; the whirlwind is cheaper.",
+      "extends": "axe",
+      "name": "Ascended Axe",
+      "description": "Rage comes quickly, and the whirlwind needs less of it.",
+      "color": [255, 225, 120],
+      "effects": [{"on": "hit", "type": "restore", "pool": "rage", "amount": 12}],
+      "moves": {
+        "chop": {"damage": 24}, "chop2": {"damage": 27},
+        "whirlwind": {"damage": 15, "cost": {"rage": 35}, "requires": {"pool_at_least": {"rage": 35}}}
+      }
+    },
+
+    "kill_rod": {
+      "_comment": "PLAYTESTING ONLY: while equipped you can't be hurt, and every hit kills. Remove it from player.json's starting weapons for real play.",
+      "name": "Kill Rod (playtest)",
+      "description": "Invincible while held; every hit kills.",
+      "color": [255, 0, 255],
+      "modifiers": [{"stat": "invulnerable", "add": 1}],
+      "inputs": {"attack": ["smite"], "special": ["beam"]},
+      "moves": {
+        "smite": {
+          "windup": 0.0, "active": 0.12, "recovery": 0.05,
+          "damage": 1000000, "knockback": [300, -200],
+          "hitboxes": [{"shape": "arc", "radius": 48, "from": 0, "to": 315, "segments": 8, "size": [44, 44], "sweep": false}]
+        },
+        "beam": {
+          "windup": 0.0, "active": 0.05, "recovery": 0.1,
+          "damage": 1000000, "knockback": [300, -200],
+          "hitboxes": [{"shape": "projectile", "offset": [10, -8], "size": [24, 16], "velocity": [1400, 0],
+                        "aim": true, "aim_range": 1400, "pierce": true, "lifetime": 1.0}]
+        }
+      }
+    }
+  },
+
+  "accessories": {
+    "feather_charm": {
+      "name": "Feather Charm",
+      "description": "A permanent double jump.",
+      "modifiers": [{"stat": "air_jumps", "add": 1}]
+    },
+    "swift_boots": {
+      "name": "Swift Boots",
+      "description": "Run faster, dash more often.",
+      "modifiers": [{"stat": "move_speed", "mul": 1.12}, {"stat": "dash_cooldown", "mul": 0.75}]
+    },
+    "endurance_ring": {
+      "name": "Ring of Endurance",
+      "modifiers": [{"stat": "max_stamina", "add": 40}, {"stat": "stamina_regen", "add": 15}]
+    },
+    "mana_crystal": {
+      "name": "Mana Crystal",
+      "modifiers": [{"stat": "max_mana", "add": 30}, {"stat": "mana_regen", "add": 3}]
+    },
+    "vampiric_fang": {
+      "name": "Vampiric Fang",
+      "description": "Heal 10% of the damage you deal.",
+      "effects": [{"on": "hit", "type": "heal", "fraction": 0.1}]
+    },
+    "berserker_band": {
+      "name": "Berserker Band",
+      "description": "+10% damage, and kills fill rage.",
+      "modifiers": [{"stat": "damage_mult", "mul": 1.1}],
+      "effects": [{"on": "kill", "type": "restore", "pool": "rage", "amount": 25}]
+    }
+  }
+}
